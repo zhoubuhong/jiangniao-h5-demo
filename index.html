@@ -185,6 +185,24 @@
 </section>
 
 <section>
+  <h2>灵动岛 · DSL</h2>
+  <div class="grid">
+    <button class="card" onclick="islandMusic()">
+      <div class="t">音乐布局</div><div class="d">图标+标题+进度，JSON 排版</div>
+    </button>
+    <button class="card" onclick="islandTimer()">
+      <div class="t">计时布局</div><div class="d">倒计时+圆环，系统走秒</div>
+    </button>
+    <button class="card" onclick="islandUpdate()">
+      <div class="t">更新进度</div><div class="d">update() 换数据</div>
+    </button>
+    <button class="card" onclick="run('liveActivity.end', () => Shell.liveActivity.end())">
+      <div class="t">结束活动</div><div class="d">end() 全部关闭</div>
+    </button>
+  </div>
+</section>
+
+<section>
   <h2>日志</h2>
   <div id="log">就绪。</div>
 </section>
@@ -256,6 +274,52 @@
       const ready = await navigator.serviceWorker.ready;
       log('SW → ready, active=' + (ready.active ? ready.active.state : 'null'));
     } catch (e) { log('SW ✗ ' + e.message); }
+  }
+  let islandId = null, islandProgress = 0.3;
+  function musicLayout(p){
+    return {
+      expanded: { type:'hstack', spacing:12, children:[
+        { type:'image', systemName:'music.note', size:30, color:'#f08c2e' },
+        { type:'vstack', alignment:'leading', spacing:3, children:[
+          { type:'text', value:'正在播放', font:'caption', color:'secondary' },
+          { type:'text', value:'江鸟之歌', font:'headline' },
+          { type:'progress', progress:p, tint:'#2fbf9b' }
+        ]},
+        { type:'text', value: Math.round(p*100)+'%', font:'headline', color:'#f08c2e' }
+      ]},
+      compactLeading: { type:'image', systemName:'music.note', color:'#f08c2e' },
+      compactTrailing: { type:'text', value: Math.round(p*100)+'%', color:'#f08c2e' },
+      minimal: { type:'image', systemName:'music.note', color:'#f08c2e' }
+    };
+  }
+  async function islandMusic(){
+    try {
+      const r = await Shell.liveActivity.start(musicLayout(islandProgress));
+      islandId = r.id; log('liveActivity → 已启动，看灵动岛/锁屏');
+    } catch (e) { log('liveActivity ✗ ' + e.message); }
+  }
+  async function islandTimer(){
+    const end = Date.now() + 10*60*1000;
+    try {
+      const r = await Shell.liveActivity.start({
+        expanded: { type:'hstack', spacing:14, children:[
+          { type:'gauge', progress:0.75, label:'加班', tint:'#f08c2e' },
+          { type:'vstack', alignment:'leading', spacing:2, children:[
+            { type:'text', value:'距离下班', font:'caption', color:'secondary' },
+            { type:'timer', endTimestamp:end, font:'title', bold:true }
+          ]}
+        ]},
+        compactLeading: { type:'image', systemName:'timer', color:'#f08c2e' },
+        compactTrailing: { type:'timer', endTimestamp:end, color:'#f08c2e' },
+        minimal: { type:'image', systemName:'timer', color:'#f08c2e' }
+      });
+      islandId = r.id; log('liveActivity 计时 → 已启动');
+    } catch (e) { log('liveActivity ✗ ' + e.message); }
+  }
+  async function islandUpdate(){
+    if (!islandId) { log('先启动一个灵动岛活动'); return; }
+    islandProgress = Math.min(1, islandProgress + 0.2);
+    run('liveActivity.update', () => Shell.liveActivity.update(islandId, musicLayout(islandProgress)));
   }
   if (window.Shell) markShell();
   else document.addEventListener('shellready', markShell);
