@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>江鸟演示</title>
+<style>
+  :root{
+    --bg:#f4f6f5; --card:#fff; --ink:#14201d; --muted:#6b7a75;
+    --teal:#0e5a52; --orange:#f08c2e; --line:#e4eae7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1513; --card:#16211e; --ink:#e8f0ed; --muted:#93a69f; --line:#24332e; }
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"PingFang SC",sans-serif;
+    padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 28px);
+  }
+  header{ margin-bottom:18px; }
+  h1{ font-size:30px; margin:0 0 6px; letter-spacing:.5px; }
+  h1 .dot{ color:var(--orange); }
+  .sub{ color:var(--muted); font-size:14px; line-height:1.5; }
+  .badge{
+    display:inline-block; margin-top:10px; padding:4px 10px; border-radius:99px;
+    background:var(--teal); color:#fff; font-size:12px;
+  }
+  .badge.off{ background:#9aa7a2; }
+  section{ margin-top:22px; }
+  h2{ font-size:13px; color:var(--muted); margin:0 0 10px 4px; font-weight:600; letter-spacing:1px; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:16px 14px; text-align:left; font:inherit; color:inherit; cursor:pointer;
+  }
+  .card:active{ transform:scale(.97); }
+  .card .t{ font-size:16px; font-weight:600; margin-bottom:4px; }
+  .card .d{ font-size:12px; color:var(--muted); line-height:1.45; }
+  .wide{ grid-column:1 / -1; }
+  video{ width:100%; border-radius:14px; display:block; background:#000; }
+  .row{ display:flex; gap:10px; margin-top:10px; }
+  .row .card{ flex:1; }
+  input[type=range]{ width:100%; accent-color:var(--teal); margin:12px 0 2px; }
+  .cover-label{ font-size:13px; color:var(--muted); }
+  #log{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:14px; font-size:12.5px; line-height:1.7; white-space:pre-wrap;
+    word-break:break-all; min-height:88px; color:var(--muted);
+  }
+  img.frame{ width:100%; border-radius:14px; margin-top:10px; display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>江鸟<span class="dot">.</span></h1>
+  <div class="sub">这是跑在江鸟壳里的 H5 演示页。下面的每个按钮都在调用原生能力，返回结果打在底部日志里。</div>
+  <span id="badge" class="badge off">检测壳环境中…</span>
+</header>
+
+<section>
+  <h2>影音 · LIVE 图</h2>
+  <div class="card wide" style="cursor:default">
+    <video id="v" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+           playsinline muted loop autoplay></video>
+    <div class="cover-label">封面时间戳：<span id="coverVal">1.0</span> 秒（拖动选择封面帧）</div>
+    <input id="cover" type="range" min="0" max="5" step="0.1" value="1">
+    <div class="row">
+      <button class="card" onclick="saveLive()">
+        <div class="t">合成 Live 图</div>
+        <div class="d">视频 + 封面帧 → 实况照片存相册</div>
+      </button>
+      <button class="card" onclick="grabFrame()">
+        <div class="t">抽一帧</div>
+        <div class="d">按封面时间戳抽帧回传 H5</div>
+      </button>
+    </div>
+    <img id="frameImg" class="frame" alt="抽帧结果">
+    <div class="row">
+      <button class="card" onclick="run('视频信息', () => Shell.media.info(VIDEO))">
+        <div class="t">视频信息</div><div class="d">时长 / 宽高 / 音轨</div>
+      </button>
+      <button class="card" onclick="run('存视频', () => Shell.media.saveVideo({url: VIDEO}))">
+        <div class="t">存视频到相册</div><div class="d">saveVideo</div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>相册 · 分享</h2>
+  <div class="grid">
+    <button class="card" onclick="saveCanvas()">
+      <div class="t">存图片</div><div class="d">canvas 生成图存相册</div>
+    </button>
+    <button class="card" onclick="run('分享', () => Shell.share({text:'来自江鸟 H5 的分享', url: location.href}))">
+      <div class="t">系统分享</div><div class="d">share()</div>
+    </button>
+  </div>
+</section>
+
+<section>
+  <h2>系统交互</h2>
+  <div class="grid">
+    <button class="card" onclick="Shell.ui.toast('你好，江鸟'); log('toast 已发出')">
+      <div class="t">Toast</div><div class="d">原生轻提示</div>
+    </button>
+    <button class="card" onclick="run('confirm', () => Shell.ui.confirm({title:'确认一下', message:'这是原生确认框'}))">
+      <div class="t">确认框</div><div class="d">confirm()</div>
+    </button>
+    <button class="card" onclick="run('actionSheet', () => Shell.ui.actionSheet({title:'选一个', options:['选项 A','选项 B','选项 C']}))">
+      <div class="t">操作表</div><div class="d">actionSheet()</div>
+    </button>
+    <button class="card" onclick="Shell.haptics.notification('success'); log('震动 success')">
+      <div class="t">震动</div><div class="d">haptics</div>
+    </button>
+    <button class="card" onclick="run('写剪贴板', () => Shell.clipboard.write('江鸟演示文本'))">
+      <div class="t">写剪贴板</div><div class="d">clipboard.write</div>
+    </button>
+    <button class="card" onclick="run('读剪贴板', () => Shell.clipboard.read())">
+      <div class="t">读剪贴板</div><div class="d">clipboard.read</div>
+    </button>
+  </div>
+</section>
+
+<section>
+  <h2>环境 · 安全区</h2>
+  <div class="grid">
+    <button class="card" onclick="run('env', () => Shell.env())">
+      <div class="t">环境信息</div><div class="d">版本 / 设备 / 能力列表</div>
+    </button>
+    <button class="card" onclick="run('safeArea', () => Shell.ui.safeArea())">
+      <div class="t">安全区</div><div class="d">上下左右 inset</div>
+    </button>
+    <button class="card wide" onclick="Shell.nav.close()">
+      <div class="t">返回配置页</div><div class="d">nav.close()，退出全屏 H5</div>
+    </button>
+  </div>
+</section>
+
+<section>
+  <h2>日志</h2>
+  <div id="log">就绪。</div>
+</section>
+
+<script>
+  const VIDEO = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+  const logEl = document.getElementById('log');
+  function log(msg){
+    const time = new Date().toLocaleTimeString('zh-CN', {hour12:false});
+    logEl.textContent = '[' + time + '] ' + msg + '\n' + logEl.textContent;
+  }
+  async function run(name, fn){
+    try { log(name + ' → ' + JSON.stringify(await fn())); }
+    catch (e) { log(name + ' ✗ ' + (e && e.message ? e.message : e)); }
+  }
+  const cover = document.getElementById('cover');
+  const video = document.getElementById('v');
+  cover.addEventListener('input', () => {
+    document.getElementById('coverVal').textContent = Number(cover.value).toFixed(1);
+    video.pause(); video.currentTime = Number(cover.value);
+  });
+  function saveLive(){
+    run('saveLivePhoto', () => Shell.media.saveLivePhoto({
+      videoUrl: VIDEO, coverTime: Number(cover.value)
+    }));
+  }
+  async function grabFrame(){
+    try {
+      const r = await Shell.media.frame(VIDEO, Number(cover.value));
+      const img = document.getElementById('frameImg');
+      img.src = r.dataUrl; img.style.display = 'block';
+      log('frame → 已抽帧 ' + cover.value + 's');
+    } catch (e) { log('frame ✗ ' + (e && e.message ? e.message : e)); }
+  }
+  function saveCanvas(){
+    const c = document.createElement('canvas'); c.width = c.height = 800;
+    const x = c.getContext('2d');
+    x.fillStyle = '#0e5a52'; x.fillRect(0,0,800,800);
+    x.fillStyle = '#f7f3e8'; x.beginPath(); x.arc(400,380,210,0,7); x.fill();
+    x.fillStyle = '#f08c2e';
+    x.beginPath(); x.moveTo(560,300); x.lineTo(700,360); x.lineTo(560,420); x.fill();
+    x.fillStyle = '#14201d'; x.font = 'bold 64px sans-serif';
+    x.textAlign = 'center'; x.fillText('江鸟', 400, 700);
+    c.toBlob(b => run('saveImage', () => Shell.media.saveImage({blob: b})), 'image/png');
+  }
+  function markShell(){
+    const badge = document.getElementById('badge');
+    if (window.Shell && Shell.inShell) {
+      badge.textContent = '已在江鸟壳内 · v' + Shell.version;
+      badge.classList.remove('off');
+      Shell.on('resume', () => log('事件 resume'));
+      Shell.on('pause', () => log('事件 pause'));
+    } else {
+      badge.textContent = '不在壳内（普通浏览器打开，桥不可用）';
+    }
+  }
+  if (window.Shell) markShell();
+  else document.addEventListener('shellready', markShell);
+  setTimeout(markShell, 800);
+</script>
+</body>
+</html>
