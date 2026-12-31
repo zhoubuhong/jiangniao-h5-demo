@@ -139,6 +139,24 @@
 </section>
 
 <section>
+  <h2>原生路由</h2>
+  <div class="grid">
+    <button class="card" onclick="run('nav.push', () => Shell.nav.push({url:'?page=push', title:'推入页'}))">
+      <div class="t">打开页面</div><div class="d">nav.push 原生导航栏 + 返回</div>
+    </button>
+    <button class="card" onclick="run('nav.present', () => Shell.nav.present({url:'?page=sheet', title:'底部抽屉', detent:'medium'}))">
+      <div class="t">底部抽屉</div><div class="d">nav.present 可下滑关闭</div>
+    </button>
+    <button class="card" onclick="run('nav.drawer', () => Shell.nav.drawer({url:'?page=drawer', title:'侧边抽屉'}))">
+      <div class="t">侧边抽屉</div><div class="d">nav.drawer 左侧滑入</div>
+    </button>
+    <button class="card" onclick="run('nav.pop', () => Shell.nav.pop())">
+      <div class="t">关闭当前页</div><div class="d">nav.pop 关最上层</div>
+    </button>
+  </div>
+</section>
+
+<section>
   <h2>日志</h2>
   <div id="log">就绪。</div>
 </section>
@@ -194,6 +212,13 @@
     } else {
       badge.textContent = '不在壳内（普通浏览器打开，桥不可用）';
     }
+  }
+  const page = new URLSearchParams(location.search).get('page');
+  if (page) {
+    document.querySelector('h1').innerHTML = '子页面 · ' + page + '<span class="dot">.</span>';
+    document.querySelector('.sub').textContent =
+      '这是用原生路由打开的页面，桥照样能用。点「关闭当前页」或原生返回按钮回去。';
+    if (window.Shell) Shell.nav.setTitle('子页面 · ' + page);
   }
   if (window.Shell) markShell();
   else document.addEventListener('shellready', markShell);
