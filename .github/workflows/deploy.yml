@@ -16,6 +16,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: 打离线包
+        run: zip -r package.zip index.html sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
