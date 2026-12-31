@@ -253,7 +253,11 @@
     if (window.Shell && Shell.inShell) {
       badge.textContent = '已在江鸟壳内 · v' + Shell.version;
       badge.classList.remove('off');
-      Shell.on('resume', () => log('事件 resume'));
+      const DEMO_VIDEO = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+    function nativePlay(){ Shell.player.play({url:DEMO_VIDEO,title:'演示视频'}).then(()=>log('原生播放已启动')).catch(e=>log('播放失败 '+e.message)); }
+    function embedMount(){ Shell.embed.mount({id:'player-slot',url:DEMO_VIDEO,title:'同层演示'}).then(()=>log('已嵌入')).catch(e=>log('嵌入失败 '+e.message)); }
+    Shell.on('player', d=>log('播放器事件 '+JSON.stringify(d)));
+    Shell.on('resume', () => log('事件 resume'));
       Shell.on('pause', () => log('事件 pause'));
     } else {
       badge.textContent = '不在壳内（普通浏览器打开，桥不可用）';
