@@ -157,6 +157,24 @@
 </section>
 
 <section>
+  <h2>原生组件</h2>
+  <div class="grid">
+    <button class="card" onclick="run('ui.input', () => Shell.ui.input({title:'备注', placeholder:'写点什么…'}))">
+      <div class="t">原生输入框</div><div class="d">ui.input</div>
+    </button>
+    <button class="card" onclick="run('ui.input 多行', () => Shell.ui.input({title:'写一段', multiline:true, value:'江鸟'}))">
+      <div class="t">多行输入</div><div class="d">multiline</div>
+    </button>
+    <button class="card" onclick="run('ui.datePicker', () => Shell.ui.datePicker({title:'选日期时间', mode:'datetime'}))">
+      <div class="t">日期选择</div><div class="d">ui.datePicker 滚轮</div>
+    </button>
+    <button class="card" onclick="run('ui.menu', () => Shell.ui.menu({title:'操作', items:[{id:'edit',title:'编辑',icon:'pencil'},{id:'share',title:'分享',icon:'square.and.arrow.up'},{id:'del',title:'删除',icon:'trash',destructive:true}]}))">
+      <div class="t">原生菜单</div><div class="d">ui.menu 带 SF 图标</div>
+    </button>
+  </div>
+</section>
+
+<section>
   <h2>日志</h2>
   <div id="log">就绪。</div>
 </section>
