@@ -175,6 +175,16 @@
 </section>
 
 <section>
+  <h2>PWA · SERVICE WORKER</h2>
+  <div class="grid">
+    <button class="card wide" onclick="checkSW()">
+      <div class="t">检测 Service Worker</div>
+      <div class="d">注册 sw.js 并报告状态（壳需开启 App-Bound Domains）</div>
+    </button>
+  </div>
+</section>
+
+<section>
   <h2>日志</h2>
   <div id="log">就绪。</div>
 </section>
@@ -237,6 +247,15 @@
     document.querySelector('.sub').textContent =
       '这是用原生路由打开的页面，桥照样能用。点「关闭当前页」或原生返回按钮回去。';
     if (window.Shell) Shell.nav.setTitle('子页面 · ' + page);
+  }
+  async function checkSW(){
+    if (!('serviceWorker' in navigator)) { log('SW ✗ navigator.serviceWorker 不存在'); return; }
+    try {
+      const reg = await navigator.serviceWorker.register('sw.js');
+      log('SW → 注册成功 scope=' + reg.scope);
+      const ready = await navigator.serviceWorker.ready;
+      log('SW → ready, active=' + (ready.active ? ready.active.state : 'null'));
+    } catch (e) { log('SW ✗ ' + e.message); }
   }
   if (window.Shell) markShell();
   else document.addEventListener('shellready', markShell);
